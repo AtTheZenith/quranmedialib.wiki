@@ -1,10 +1,10 @@
-# Architecture 🏗️
+# Architecture
 
 ## High-Level Pipeline
 
 The library follows a strict unidirectional data flow:
 
-**Assets** $\rightarrow$ **Masks** $\rightarrow$ **Layout** $\rightarrow$ **Composition**
+**Assets** -> **Masks** -> **Layout** -> **Composition**
 
 ### 1. Assets
 

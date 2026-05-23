@@ -1,4 +1,4 @@
-# Quick Start Guide 🚀
+# Quick Start Guide
 
 Get QuranMediaLib up and running in minutes.
 
@@ -8,7 +8,7 @@ We recommend using `uv` for the fastest and most consistent installation.
 
 ```bash
 # Clone the repo
-git clone https://github.com/yourusername/quranmedialib.git
+git clone https://github.com/AtTheZenith/quranmedialib.git
 cd quranmedialib
 
 # Install dependencies

@@ -1,8 +1,8 @@
-# Workflows Guide ⚙️
+# Workflows Guide
 
 Workflows are the high-level orchestrators of QuranMediaLib. They handle the entire pipeline from database retrieval to final image composition.
 
-## 🏗️ Workflow Architecture
+## Workflow Architecture
 
 Every workflow inherits from `BaseWorkflow` and implements the `get_iterator()` method. This allows you to process content in a memory-efficient, streaming fashion.
 

@@ -1,8 +1,8 @@
-# Developer Guide 🛠️
+# Developer Guide
 
 This guide is for those who wish to extend the library's functionality or contribute to its core.
 
-## 📐 Core Engineering Principles
+## Core Engineering Principles
 
 QuranMediaLib is built on the principle of **Predictable Performance**.
 

@@ -1,42 +1,36 @@
-# Welcome to QuranMediaLib 📖
+# Welcome to QuranMediaLib
 
 QuranMediaLib is a high-performance Python library designed to generate professional, publication-ready images of Quranic verses and their translations.
 
-## 🎯 Project Goal
+## Project Goal
 
-The library aims to bridge the gap between raw Quranic data and beautiful visual media, providing tools for scholars, content creators, and developers to produce high-quality Islamic media at scale.
+The library provides tools for the generation of high-quality Islamic media from raw Quranic data.
 
-## 🗺️ Navigation Guide
+## Navigation Guide
 
 Depending on your goal, start here:
 
-### 🚀 I want to get started quickly
-
+### Quick Start
 If you just want to generate your first image, head to the [Quick Start Guide](Quick-Start.md).
 
-### 🎨 I want to customize my layouts
-
+### Customization
 Learn about presets, colors, and font configurations in the [User Guide](User-Guide.md).
 
-### ⚙️ I want to automate bulk rendering
-
+### Automation
 Explore our high-level orchestrators in the [Workflows Guide](Workflows.md).
 
-### 🛠️ I want to contribute to the code
-
+### Contribution
 Check out the [Developer Guide](Developer-Guide.md) and our [Contribution Standards](../../CONTRIBUTING.md).
 
-### 🏗️ I want to understand how it works
-
+### System Architecture
 Dive into the [System Architecture](Architecture.md) and the [Design Decisions (ADR)](../../docs/adr.md).
 
-### ❓ I have a question
-
+### FAQ
 Search for answers in the [FAQ](FAQ.md).
 
 ---
 
-## 🌟 Core Capabilities
+## Core Capabilities
 
 - **Rich Text Rendering**: Bold, italic, and hex-color support for translations.
 - **Intelligent Layout**: Inverted Pyramid Line Balancing (IPL-B) for aesthetically centered text.

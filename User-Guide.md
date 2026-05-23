@@ -1,8 +1,8 @@
-# User Guide 🎨
+# User Guide
 
 Customizing the look and feel of your rendered content.
 
-## 📦 The Preset System
+## The Preset System
 
 Presets are the recommended way to handle layout. They provide a `tuple` of three configuration objects: `(LayoutConfig, TextConfig, WordConfig)`.
 
