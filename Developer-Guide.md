@@ -11,7 +11,8 @@ QuranMediaLib is built on the principle of **Predictable Performance**.
 3. **Memory-First Design**: We use `__slots__` in high-frequency classes like `StyledWord` and `Line` to reduce the memory footprint during bulk rendering. For bulk operations, prefer streaming generators over list accumulation — a single 1080p verse is ~6MB (286 verses accumulated is ~3.7GB).
 4. **Natural Chunking**: Default batch sizes use `ceil(tasks / workers)`. Never hardcode low caps — each IPC round adds overhead; 58 rounds vs 12 adds ~0.5s.
 5. **Throttled Monitoring**: Check memory every 10 verses during bulk rendering. Per-iteration monitoring adds measurable overhead without catching more OOMs.
-6. **File-Based Benchmarks**: Avoid deserializing RGBA images over IPC. Use `output_dir` + file counting for benchmark timing. Compute SHA-256 hashes from saved files outside timing.
+6. **Memory Enforcement**: `DEFAULT_AGGREGATE_LIMIT_MB = DEFAULT_WORKERS * DEFAULT_PROCESS_LIMIT_MB`. Per-process limit is enforced synchronously in the worker (`worker_heartbeat` → `check_process_memory`). Aggregate is enforced after each parallel batch (`check_aggregate_memory`). No background monitor thread, no log spam.
+7. **File-Based Benchmarks**: Avoid deserializing RGBA images over IPC. Use `output_dir` + file counting for benchmark timing. Compute SHA-256 hashes from saved files outside timing.
 7. **Boring Code Rule**: We prioritize clarity and maintainability over "clever" abstractions. If a piece of logic is not immediately obvious, it is considered a liability.
 
 ## 🛡️ Security Standards
