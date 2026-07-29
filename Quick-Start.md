@@ -26,10 +26,10 @@ from quranmedialib import DatabaseManager, VerseWorkflow, LANDSCAPE_PRESET
 db = DatabaseManager()
 
 # 2. Load a 1080p Landscape preset
-layout, text_cfg, word_cfg = LANDSCAPE_PRESET["default"]["1080p"]
+preset = LANDSCAPE_PRESET["default"]["1080p"]
 
 # 3. Create a workflow for a single verse
-workflow = VerseWorkflow(layout, text_cfg, word_cfg)
+workflow = VerseWorkflow(preset)
 
 # 4. Render Surah 1, Ayah 1
 translations = ["In the name of Allah,", "the Entirely Merciful, the Especially Merciful."]
@@ -51,8 +51,8 @@ Perfect for vocabulary cards or highlights.
 from quranmedialib import LANDSCAPE_PRESET
 from quranmedialib.modules.wimage import get_wimage
 
-_, _, word_cfg = LANDSCAPE_PRESET["default"]["1080p"]
-img = get_wimage("الله", word_cfg)
+preset = LANDSCAPE_PRESET["default"]["1080p"]
+img = get_wimage("الله", preset.word)
 img.save("word.png")
 ```
 
@@ -63,8 +63,8 @@ Best for creating a series of images for a social media carousel.
 ```python
 from quranmedialib import SurahWorkflow, LANDSCAPE_PRESET
 
-layout, text, word = LANDSCAPE_PRESET["default"]["1080p"]
-workflow = SurahWorkflow(layout, text, word)
+preset = LANDSCAPE_PRESET["default"]["1080p"]
+workflow = SurahWorkflow(preset)
 
 for page_num, pages in enumerate(workflow.get_iterator(surah=112), 1):
     for img, suffix in pages:

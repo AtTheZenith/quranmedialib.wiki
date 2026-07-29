@@ -4,7 +4,7 @@ Customizing the look and feel of your rendered content.
 
 ## The Preset System
 
-Presets are the recommended way to handle layout. They provide a `tuple` of three configuration objects: `(LayoutConfig, TextConfig, WordConfig)`.
+Presets are the recommended way to handle layout. A `Preset` is a single dataclass with four config fields: `preset.frame` (FrameConfig), `preset.word` (WordConfig), `preset.verse` (VerseConfig), and `preset.text` (TextConfig).
 
 ### Available Aspect Ratios
 
@@ -27,7 +27,7 @@ Instead of using pre-defined constants, you can build a preset for a custom reso
 from quranmedialib.presets import build_preset
 
 # Build a landscape default preset for 1920x1080
-layout, text_cfg, word_cfg = build_preset("landscape", "default", 1920, 1080)
+preset = build_preset("landscape", "default", 1920, 1080)
 ```
 
 ---
@@ -36,13 +36,13 @@ layout, text_cfg, word_cfg = build_preset("landscape", "default", 1920, 1080)
 
 If presets aren't enough, you can modify the config objects directly.
 
-### 1. LayoutConfig (The Canvas)
+### 1. FrameConfig (The Canvas)
 
 Controls the "frame" of your image.
 
-- `max_width` / `image_height`: Total pixels of the canvas.
+- `max_width` / `image_height`: Total pixels of the frame.
 - `padding`: A `Padding` object. **Project Standard Order**: `(top, bottom, left, right)`.
-- `timage_vertical_align`: Set to `TOP`, `CENTER`, or `BOTTOM`.
+- `background_color`: RGBA tuple for the frame background.
 
 ### 2. WordConfig (Arabic Styling)
 

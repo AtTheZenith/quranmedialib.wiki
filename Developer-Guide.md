@@ -8,8 +8,11 @@ QuranMediaLib is built on the principle of **Predictable Performance**.
 
 1. **Mask-First Rendering**: We render text as grayscale masks (`'L' mode`) to decouple shape from color. This allows us to apply glows and colors without re-rendering fonts.
 2. **Sub-pixel Precision**: All layout calculations use floats to prevent cumulative rounding errors in long lines.
-3. **Memory-First Design**: We use `__slots__` in high-frequency classes like `StyledWord` and `Line` to reduce the memory footprint during bulk rendering.
-4. **Boring Code Rule**: We prioritize clarity and maintainability over "clever" abstractions. If a piece of logic is not immediately obvious, it is considered a liability.
+3. **Memory-First Design**: We use `__slots__` in high-frequency classes like `StyledWord` and `Line` to reduce the memory footprint during bulk rendering. For bulk operations, prefer streaming generators over list accumulation — a single 1080p verse is ~6MB (286 verses accumulated is ~3.7GB).
+4. **Natural Chunking**: Default batch sizes use `ceil(tasks / workers)`. Never hardcode low caps — each IPC round adds overhead; 58 rounds vs 12 adds ~0.5s.
+5. **Throttled Monitoring**: Check memory every 10 verses during bulk rendering. Per-iteration monitoring adds measurable overhead without catching more OOMs.
+6. **File-Based Benchmarks**: Avoid deserializing RGBA images over IPC. Use `output_dir` + file counting for benchmark timing. Compute SHA-256 hashes from saved files outside timing.
+7. **Boring Code Rule**: We prioritize clarity and maintainability over "clever" abstractions. If a piece of logic is not immediately obvious, it is considered a liability.
 
 ## 🛡️ Security Standards
 
@@ -20,19 +23,63 @@ We implement a "zero-trust" approach to external input and file system access.
 - **Config Trust**: Custom SQL identifiers in database configurations are rejected by default unless `trust_config=True` is provided.
 - **Resource Capping**: Hard limits (e.g., `MAX_FONT_SIZE`) are enforced to prevent decompression bomb attacks.
 
-## 🧪 Testing and Validation
+## 🧪 Validation, Benchmarking & Reference Management
 
-We maintain a zero-regression policy.
+We maintain a zero-regression policy using the `quranmedialib.check` module — the canonical entrypoint for all regression testing. It wraps pixel validation, performance benchmarks, and unit tests into a single command.
 
-### Running Tests
+### Subcommands
+
+| Subcommand | Description |
+|------------|-------------|
+| `list` | Enumerate canonical validation scenarios |
+| `run` | Quick pixel validation (no benchmarks, no unit tests) |
+| `test` | Full suite: pixel validation + benchmarks + unit tests |
+| `update` | (Re)generate reference images for a specific version |
+| `compare` | Cross-version pixel comparison |
+| `benchmark` | Standalone performance benchmarks |
+
+### Usage
 
 ```bash
-# Standard test run
-uv run -m pytest -v
+# Full suite (pixel validation + benchmarks + unit tests)
+uv run -m quranmedialib.check test
 
-# Performance benchmarking
-uv run -m pytest -v --benchmark
+# Quick pixel validation only
+uv run -m quranmedialib.check test --no-benchmark
+
+# Unit tests only
+uv run -m quranmedialib.check test --unit
+
+# (Re)generate reference images for v4.1.0
+uv run -m quranmedialib.check update --version v4.1.0
+
+# Cross-version pixel comparison
+uv run -m quranmedialib.check compare v4.0.0 v4.1.0
+
+# Standalone benchmark run
+uv run -m quranmedialib.check benchmark
+
+# List canonical scenarios
+uv run -m quranmedialib.check list
 ```
+
+### Reference Pipeline
+
+The `update` command renders all canonical scenarios to PNG files under `src/quranmedialib/check/references/<version>/`. Each reference set includes:
+
+- `scenarios.json` — scenario metadata
+- `sha256sums` — integrity hashes for every page
+- `perf.json` — benchmark timing artifact
+
+The `compare` command performs pixel-level diffs between versions.
+
+### Performance Benchmarks
+
+The benchmark path uses file-based rendering — workers save PNGs to disk via parallel async I/O, and the main process counts pages — to avoid deserializing ~3.8GB of RGBA image bytes over IPC. Memory is checked every 10 verses. Batch sizes use natural chunking (`ceil(tasks / workers)`) rather than hardcoded caps.
+
+### Primary Validation Scenario
+
+Full Surah Al-Baqarah (286 verses, surah 2) at 1080p landscape, covering all layout modes (default, arabic, translation) and every workflow type (Verse, VerseRange, Surah, IsolateWords).
 
 ### Linting and Formatting
 

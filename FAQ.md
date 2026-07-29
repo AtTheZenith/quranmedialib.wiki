@@ -35,5 +35,24 @@ A: `trust_config=True` allows the use of custom SQL identifiers in database conf
 **Q: The rendering is slow for very long Surahs.**
 A: Use the `ParallelRenderer` with `ExecutionMode.PROCESS`. This will utilize all your CPU cores to render pages in parallel.
 
+**Q: How do I verify my changes don't break existing rendering?**
+A: Run `uv run -m quranmedialib.check test`. This compares the current output pixel-by-pixel against canonical reference images for every layout mode and workflow type. For a quick smoke test without benchmarks, use `uv run -m quranmedialib.check run`.
+
 **Q: I am running out of memory (OOM).**
-A: Use the `MemoryMonitor` utility to track usage. If you are rendering in bulk, call `clear_rendering_caches()` periodically to free up LRU cache memory.
+A: Make sure you are not accumulating all pages in a list. Use the iterator directly (or the `output_dir` parameter to save to disk) instead of calling `list()` on the result. A single 1080p verse is ~6MB — 286 verses accumulated in memory is ~3.7GB. The built-in streaming mechanism (`_iter_pages` generator) keeps RSS under 60MB.
+
+**Q: How do I run regression tests and benchmarks?**
+A: Use the `quranmedialib.check` module:
+```bash
+# Full suite (validation + benchmarks + unit tests)
+uv run -m quranmedialib.check test
+
+# Quick pixel validation
+uv run -m quranmedialib.check run
+
+# Standalone benchmarks
+uv run -m quranmedialib.check benchmark
+
+# Cross-version pixel comparison
+uv run -m quranmedialib.check compare v4.0.0 v4.1.0
+```

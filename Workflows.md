@@ -14,8 +14,8 @@ Every workflow inherits from `BaseWorkflow` and implements the `get_iterator()` 
 ```python
 from quranmedialib import VerseWorkflow, STORY_PRESET
 
-layout, text, word = STORY_PRESET["default"]["1080p"]
-workflow = VerseWorkflow(layout, text, word)
+preset = STORY_PRESET["default"]["1080p"]
+workflow = VerseWorkflow(preset)
 
 translations = ["In the name of Allah,", "the Entirely Merciful, the Especially Merciful."]
 iterator = workflow.get_iterator(surah=1, ayah=1, translations=translations)
@@ -33,8 +33,8 @@ for page_num, pages in enumerate(iterator, 1):
 ```python
 from quranmedialib import SurahWorkflow, LANDSCAPE_PRESET
 
-layout, text, word = LANDSCAPE_PRESET["default"]["1080p"]
-workflow = SurahWorkflow(layout, text, word)
+preset = LANDSCAPE_PRESET["default"]["1080p"]
+workflow = SurahWorkflow(preset)
 
 # Automatically fetches verses and translations for Surah 112 (Al-Ikhlas)
 for page_num, pages in enumerate(workflow.get_iterator(surah=112), 1):
@@ -50,8 +50,8 @@ for page_num, pages in enumerate(workflow.get_iterator(surah=112), 1):
 ```python
 from quranmedialib import VerseRangeWorkflow, SQUARE_PRESET
 
-layout, text, word = SQUARE_PRESET["default"]["1080p"]
-workflow = VerseRangeWorkflow(layout, text, word)
+preset = SQUARE_PRESET["default"]["1080p"]
+workflow = VerseRangeWorkflow(preset)
 
 # Process verses 1-5 of Surah 1
 translations = [["V1 Trans"], ["V2 Trans"], ["V3 Trans"], ["V4 Trans"], ["V5 Trans"]]
@@ -74,8 +74,8 @@ iterator = workflow.get_iterator(
 ```python
 from quranmedialib import IsolateWordsWorkflow, STORY_PRESET
 
-layout, text, word = STORY_PRESET["default"]["1080p"]
-workflow = IsolateWordsWorkflow(layout, text, word)
+preset = STORY_PRESET["default"]["1080p"]
+workflow = IsolateWordsWorkflow(preset)
 
 # Isolates words in a specific verse
 iterator = workflow.get_iterator(surah=1, ayah=1, verse_words=["الله", "الرحمن", "الرحيم"])
