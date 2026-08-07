@@ -23,6 +23,7 @@ We implement a "zero-trust" approach to external input and file system access.
 - **Explicit Opt-in**: Accessing resources outside the working directory requires the `unsafe_paths=True` flag.
 - **Config Trust**: Custom SQL identifiers in database configurations are rejected by default unless `trust_config=True` is provided.
 - **Resource Capping**: Hard limits (e.g., `MAX_FONT_SIZE`) are enforced to prevent decompression bomb attacks.
+- **Input & Canvas Bounds**: Untrusted text is rejected before measurement (`MAX_TEXT_CHARS`, `MAX_TEXT_WORDS`) and any rendered canvas is clamped to `MAX_CANVAS_DIMENSION`, so an over-wide single word cannot force an unbounded image allocation.
 
 ## 🧪 Validation, Benchmarking & Reference Management
 
@@ -77,6 +78,11 @@ The `compare` command performs pixel-level diffs between versions.
 ### Performance Benchmarks
 
 The benchmark path uses file-based rendering — workers save PNGs to disk via parallel async I/O, and the main process counts pages — to avoid deserializing ~3.8GB of RGBA image bytes over IPC. Memory is checked every 10 verses. Batch sizes use natural chunking (`ceil(tasks / workers)`) rather than hardcoded caps.
+
+A dedicated per-solver regression benchmark (`test_balance_solver_regression_benchmark`, `@pytest.mark.benchmark`) times the line-balancing paths to cement the complexity contract:
+- `FORWARD` (greedy) is single-pass **O(n)** — 4× the words stays ~4× the time.
+- `SMOOTH` is a quadratic DP capped at `PYRAMID_MAX_WORDS` (256) — 2× the words stays ~4× the time.
+It records timings and asserts generous absolute and relative-scaling bounds, so an order-of-magnitude cost regression in either solver fails loudly while remaining robust to machine speed. Run it alone with `uv run -m pytest tests/modules/test_layout_boundaries.py -k benchmark --benchmark`.
 
 ### Primary Validation Scenario
 
