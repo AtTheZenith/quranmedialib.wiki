@@ -79,6 +79,8 @@ The `compare` command performs pixel-level diffs between versions.
 
 Since v5.0.0 the harness hashes **sidecar geometry** per page alongside pixels. During `update`, sidecar scenarios (`emit_sidecar=True`, e.g. `surah_kawthar_sidecar`) persist a SHA-256 of each page's sidecar JSON into `perf.json`; during `validate`, both hashes are recomputed from the same render path and fail on *either* mismatch. This closes the second axis: a subtle layout shift (e.g. 2px) that passes a pixel diff is caught by the geometry hash. `ValidationResult.sidecar_mismatch` is surfaced in `check run`/`check test` output. See [Spatial Sidecars](Sidecars.md) for the schema.
 
+The harness reads only **per-page sidecar siblings** (`*_page_*.json`). The per-task `task.json` (`schema: task-1`) is documentation — absolute paths expected — and is intentionally excluded from hashing so it never invalidates cross-run refs.
+
 ### Performance Benchmarks
 
 The benchmark path uses file-based rendering — workers save PNGs to disk via parallel async I/O, and the main process counts pages — to avoid deserializing ~3.8GB of RGBA image bytes over IPC. Memory is checked every 10 verses. Batch sizes use natural chunking (`ceil(tasks / workers)`) rather than hardcoded caps.

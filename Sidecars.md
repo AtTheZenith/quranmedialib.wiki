@@ -29,38 +29,75 @@ Every `page_N.png` gains a sibling `page_N.json`. `emit_sidecar` defaults to `Fa
 ```json
 {
   "schema": "spatial-1",
-  "surah": 112,
+  "surah": 108,
   "ayah": 1,
   "page": 1,
   "dimensions": {"width": 1920, "height": 1080},
   "rows": [
     {
-      "row": 0,
-      "y": 120,
-      "width": 900,
-      "height": 80,
+      "width": 736,
+      "height": 196,
       "words": [
-        {"index": 1, "text": "قُلْ", "wbw": "Say", "class_type": "word",
-         "x": 100, "y": 130, "width": 90, "height": 60}
+        {"index": 1, "class_type": "word", "text": "إِنَّآ",
+         "x": 1183, "y": 292, "w": 145, "h": 196, "wbw": "indeed, we"}
       ]
     }
   ],
   "translation": {
-    "bbox": {"x": 0, "y": 0, "width": 1500, "height": 120},
-    "position": {"x": 200, "y": 900},
-    "exceeded_bounds": false
+    "bbox": {"x": 0, "y": 0, "w": 999, "h": 44},
+    "position": {"x": 127, "y": 694},
+    "exceeded_bounds": false,
+    "text": "Indeed, We have granted you, [O Muhammad], al-Kawthar."
   }
 }
 ```
 
+- **Keys are chronological, not sorted** — emitted in schema order (`schema → surah → ayah → page → dimensions → rows → translation`, and within a record `bbox → position → exceeded_bounds → text`). This ordering is a spec contract, preserved through serialization.
 - **`index`** — 1-based word position in the surah/verse sequence (matches `surah:verse:word` keys). Combined annotation batches emit **one record per source word**, sharing the batch's pixel box.
 - **`class_type`** — `"word"` or `"verse_number"` (the record discriminator).
-- **`translation`** — optional; present only when a translation image was placed on that page.
+- **`translation`** — optional; present only when a translation image was placed on that page. Carries the raw rich-text translation string in `text` (tags intact) alongside the geometry.
 - **Integer, page-relative coordinates; no config snapshot, no fonts, no absolute paths, no timestamps.**
+
+## Per-task Sidecar (`task-1`)
+
+Each render task also writes one **`task.json`** at the output root (beside the `page_N.png` set) — a *documentation* record of the process that produced the pages:
+
+```json
+{
+  "schema": "task-1",
+  "workflow": "surah",
+  "surah": 108,
+  "ayah_range": {"start": 1, "end": 3},
+  "annotate": true,
+  "separate_translations": false,
+  "parallel": false,
+  "mode": "default",
+  "aspect_ratio": "landscape",
+  "resolution": "1080p",
+  "config": {
+    "frame": {"max_width": 1920, "image_height": 1080, "aspect_ratio": "landscape", "mode": "default"},
+    "word": {"font_size": 80, "font": {"name": "Hafs", "path": "…hafs.otf"}},
+    "verse": {"word_spacing": 20, "row_spacing": 30, "max_rows_per_page": 2, "balanced_wrapping": true, "balancing_mode": "SMOOTH"},
+    "text": {"font_size": 36, "font_path": "…inter.ttf", "highlight_color": [255, 215, 0, 255]}
+  },
+  "database": [
+    {"name": "quran", "filepath": "…quran.db"},
+    {"name": "translation", "filepath": "…english_sahih.db"},
+    {"name": "wbw", "filepath": "…english_wbw.db"}
+  ],
+  "fonts": [
+    {"role": "word", "name": "Hafs", "path": "…hafs.otf"},
+    {"role": "translation", "name": "inter", "path": "…inter.ttf"}
+  ]
+}
+```
+
+- **Not a validation contract.** `task.json` documents a specific machine's run — absolute paths are expected — and the harness hashes **only** per-page sidecar siblings. It exists so an agent or human auditing a page set can reproduce or adjust the task without re-deriving parameters.
+- Recorded identity: workflow type (`"surah"` / `"verse_range"`), surah, ayah range, `annotate`, `separate_translations`, `parallel`, plus the resolved `frame`/`word`/`verse`/`text` configs and the database/font resources.
 
 ## Properties
 
-- **Deterministic** — identical input produces byte-identical sidecar bytes.
+- **Deterministic** — identical input produces byte-identical page-sidecar bytes.
 - **Schema versioning is independent of the library version.** Consumers key off `schema` alone. Universal-contract changes bump to `spatial-2`; type-declared metadata additions do not.
 - **Dual-axis validation** — `quranmedialib.check` hashes sidecar geometry per page alongside pixels during `update`/`validate`. A subtle layout shift that passes the pixel diff fails the geometry hash.
 

@@ -68,7 +68,7 @@ iterator = workflow.get_iterator(
 
 ### 3.5 Emitting Spatial Sidecars
 
-File-writing workflows (`SurahWorkflow`, `VerseRangeWorkflow`) can emit a deterministic JSON sidecar beside every PNG — the page's exact layout state (word boxes, verse-number placement, translation paragraph + `exceeded_bounds`). Enable with `emit_sidecar=True` (requires `output_dir`; defaults `False`; bytes mode never emits):
+File-writing workflows (`SurahWorkflow`, `VerseRangeWorkflow`) can emit a deterministic JSON sidecar beside every PNG — the page's exact layout state (word boxes, verse-number placement, translation paragraph + `exceeded_bounds` + raw `text`). Enable with `emit_sidecar=True` (requires `output_dir`; defaults `False`; bytes mode never emits):
 
 ```python
 iterator = workflow.get_iterator(
@@ -78,7 +78,7 @@ iterator = workflow.get_iterator(
 )
 ```
 
-Each `page_N.png` gains a sibling `page_N.json` (`schema: "spatial-1"`). See [Spatial Sidecars](Sidecars.md).
+Each `page_N.png` gains a sibling `page_N.json` (`schema: "spatial-1"`), plus one per-task `task.json` (`schema: "task-1"`) at the output root documenting the render process and its configs/resources. See [Spatial Sidecars](Sidecars.md).
 
 ### 4. IsolateWordsWorkflow
 
