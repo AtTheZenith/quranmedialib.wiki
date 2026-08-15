@@ -26,6 +26,8 @@ Every `page_N.png` gains a sibling `page_N.json`. `emit_sidecar` defaults to `Fa
 
 ## Schema (`spatial-1`)
 
+The page sidecar is a **`layers[]` class-graph**: each placed layer carries a `class_type` discriminator and its own resolved geometry. A verse page is a `vimage` layer (rows → words) plus a `translation` layer when a translation was placed:
+
 ```json
 {
   "schema": "spatial-1",
@@ -33,30 +35,40 @@ Every `page_N.png` gains a sibling `page_N.json`. `emit_sidecar` defaults to `Fa
   "ayah": 1,
   "page": 1,
   "dimensions": {"width": 1920, "height": 1080},
-  "rows": [
+  "layers": [
     {
-      "width": 736,
-      "height": 196,
-      "words": [
-        {"index": 1, "class_type": "word", "text": "إِنَّآ",
-         "x": 1183, "y": 292, "w": 145, "h": 196, "wbw": "indeed, we"}
+      "class_type": "vimage",
+      "x": 592, "y": 292, "w": 736, "h": 196,
+      "rows": [
+        {
+          "x": 592, "y": 292, "width": 736, "height": 196,
+          "words": [
+            {"index": 1, "class_type": "word", "text": "إِنَّآ",
+             "x": 1183, "y": 292, "w": 145, "h": 196, "wbw": "indeed, we"}
+          ]
+        }
       ]
+    },
+    {
+      "class_type": "translation",
+      "bbox": {"x": 0, "y": 0, "w": 999, "h": 44},
+      "position": {"x": 127, "y": 694},
+      "exceeded_bounds": false,
+      "text": "Indeed, We have granted you, [O Muhammad], al-Kawthar."
     }
-  ],
-  "translation": {
-    "bbox": {"x": 0, "y": 0, "w": 999, "h": 44},
-    "position": {"x": 127, "y": 694},
-    "exceeded_bounds": false,
-    "text": "Indeed, We have granted you, [O Muhammad], al-Kawthar."
-  }
+  ]
 }
 ```
 
-- **Keys are chronological, not sorted** — emitted in schema order (`schema → surah → ayah → page → dimensions → rows → translation`, and within a record `bbox → position → exceeded_bounds → text`). This ordering is a spec contract, preserved through serialization.
-- **`index`** — 1-based word position in the surah/verse sequence (matches `surah:verse:word` keys). Combined annotation batches emit **one record per source word**, sharing the batch's pixel box.
-- **`class_type`** — `"word"` or `"verse_number"` (the record discriminator).
+- **Keys are chronological, not sorted** — emitted in schema order (`schema → surah → ayah → page → dimensions → layers`, and within a record `bbox → position → exceeded_bounds → text`). This ordering is a spec contract, preserved through serialization.
+- **`class_type`** — the per-layer discriminator: `"vimage"` (verse row block), `"translation"` (placed translation paragraph), `"image"` (any other placed image). VImage layers carry `rows`, each with a `words` list.
+- **`index`** — 1-based word position in the surah/verse sequence (matches `surah:verse:word` keys). Combined annotation batches emit **one record per source word**, sharing the batch's pixel box. Word records inside rows carry `class_type` `"word"` or `"verse_number"`.
 - **`translation`** — optional; present only when a translation image was placed on that page. Carries the raw rich-text translation string in `text` (tags intact) alongside the geometry.
 - **Integer, page-relative coordinates; no config snapshot, no fonts, no absolute paths, no timestamps.**
+
+### Self-describing emission
+
+Each `Layerable` owns its sidecar record: `VImage.layer()` accepts an optional `sidecar_sink` and emits its fully-built `vimage` node (block box + per-row boxes + flat word records) straight from its placement loop. `Frame` collects these nodes into `sidecar_layers` when `collect_sidecar=True` (zero-cost otherwise). `build_sidecar` is a thin assembler over the collected `layers[]` that applies only emission-time concerns the renderer must not know: the wbw join and combined-batch expansion. A custom `Layerable` self-describes by accepting `sidecar_sink` in its `layer()` and emitting its own `class_type` node.
 
 ## Per-task Sidecar (`task-1`)
 
