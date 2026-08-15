@@ -66,6 +66,20 @@ iterator = workflow.get_iterator(
 
 **Note**: When `output_dir` is provided, the iterator yields lists of file paths instead of image objects.
 
+### 3.5 Emitting Spatial Sidecars
+
+File-writing workflows (`SurahWorkflow`, `VerseRangeWorkflow`) can emit a deterministic JSON sidecar beside every PNG — the page's exact layout state (word boxes, verse-number placement, translation paragraph + `exceeded_bounds`). Enable with `emit_sidecar=True` (requires `output_dir`; defaults `False`; bytes mode never emits):
+
+```python
+iterator = workflow.get_iterator(
+    surah=112,
+    output_dir="output/surah112",
+    emit_sidecar=True,
+)
+```
+
+Each `page_N.png` gains a sibling `page_N.json` (`schema: "spatial-1"`). See [Spatial Sidecars](Sidecars.md).
+
 ### 4. IsolateWordsWorkflow
 
 **Purpose**: Focus on individual words with high-visibility highlighting.

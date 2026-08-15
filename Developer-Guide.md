@@ -71,9 +71,13 @@ The `update` command renders all canonical scenarios to PNG files under `src/qur
 
 - `scenarios.json` — scenario metadata
 - `sha256sums` — integrity hashes for every page
-- `perf.json` — benchmark timing artifact
+- `perf.json` — benchmark timing artifact, plus per-page `sidecar_hashes` for `emit_sidecar` scenarios
 
 The `compare` command performs pixel-level diffs between versions.
+
+### Dual-Hash Geometry Validation
+
+Since v5.0.0 the harness hashes **sidecar geometry** per page alongside pixels. During `update`, sidecar scenarios (`emit_sidecar=True`, e.g. `surah_kawthar_sidecar`) persist a SHA-256 of each page's sidecar JSON into `perf.json`; during `validate`, both hashes are recomputed from the same render path and fail on *either* mismatch. This closes the second axis: a subtle layout shift (e.g. 2px) that passes a pixel diff is caught by the geometry hash. `ValidationResult.sidecar_mismatch` is surfaced in `check run`/`check test` output. See [Spatial Sidecars](Sidecars.md) for the schema.
 
 ### Performance Benchmarks
 

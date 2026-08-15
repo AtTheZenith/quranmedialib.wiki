@@ -19,6 +19,9 @@ Learn about presets, colors, and font configurations in the [User Guide](User-Gu
 ### Automation
 Explore our high-level orchestrators in the [Workflows Guide](Workflows.md).
 
+### Spatial Sidecars
+Learn about the deterministic layout JSON emitted beside every PNG in [Spatial Sidecars](Sidecars.md).
+
 ### Contribution
 Check out the [Developer Guide](Developer-Guide.md) and our [Contribution Standards](../../CONTRIBUTING.md).
 
